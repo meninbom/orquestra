@@ -14,3 +14,4 @@ public/pdfjs/
 *.pfx
 *.p12
 coverage/
+.wrangler/

@@ -170,6 +170,10 @@ import "./presenter.css";
 import { installWebPresenterBridge } from "./webPresenterBridge";
 import { useCanvasTouchGestures, useMediaQuery } from "./touchGestures";
 import { registerWebApp } from "./webApp";
+import { RemoteControlView } from "./RemoteControlView";
+import { RemoteConnectDialog } from "./RemoteConnectDialog";
+import { useRemoteHost } from "./remoteHost";
+import { buildRemoteState, createRoomId, remoteLink, roomFromHash, type RemoteCommand } from "./remoteProtocol";
 import "./mobile.css";
 
 // Outside Electron the audience screen runs as a second browser window.
@@ -906,6 +910,43 @@ function App({ initial }: { initial: Library }) {
     });
     return () => { offClose(); offCommand(); };
   }, [present, index, step, board.scenes, presenterFullscreen, audienceOpen, laserEnabled]);
+  // Phone remote: a relay room per tab, kept across reloads so the phone link keeps working.
+  const [remoteRoom, setRemoteRoom] = useState<string | null>(() => {
+    try { return sessionStorage.getItem("orquestra-remote-room"); } catch { return null; }
+  });
+  const [remoteDialog, setRemoteDialog] = useState(false);
+  const remoteUrl = remoteRoom && !window.orquestraDesktop ? remoteLink(location, remoteRoom) : null;
+  const remoteAvailable = !window.orquestraDesktop && remoteLink(location, "x".repeat(22)) !== null;
+  const remote = useRemoteHost(present && remoteUrl ? remoteRoom : null, () => buildRemoteState({
+    title: board.title, scenes: board.scenes, index: Math.max(0, index), step, light, playing,
+    timer: operatorTimer, now: Date.now(),
+  }), board.scenes.length, (command: RemoteCommand) => {
+    if (!present) return;
+    switch (command.type) {
+      case "next": advance(); break;
+      case "previous": previousPresentation(); break;
+      case "togglePlay": setPlaying((value) => !value); break;
+      case "select": go(command.index); break;
+      case "timer":
+        setOperatorTimer((timer) => command.action === "reset"
+          ? { elapsedMs: 0, startedAt: null }
+          : timer.startedAt === null ? { elapsedMs: timer.elapsedMs, startedAt: Date.now() - timer.elapsedMs } : { elapsedMs: Date.now() - timer.startedAt, startedAt: null });
+        break;
+    }
+  });
+  const openRemote = () => {
+    if (!remoteRoom) {
+      const room = createRoomId();
+      try { sessionStorage.setItem("orquestra-remote-room", room); } catch {}
+      setRemoteRoom(room);
+    }
+    setRemoteDialog(true);
+  };
+  const disconnectRemote = () => {
+    try { sessionStorage.removeItem("orquestra-remote-room"); } catch {}
+    setRemoteRoom(null);
+    setRemoteDialog(false);
+  };
   const openOperator = async () => {
     const api = window.orquestraOperator;
     if (!api) { notify("A janela separada está disponível no aplicativo desktop."); return; }
@@ -4760,7 +4801,8 @@ function App({ initial }: { initial: Library }) {
         </ModalDialog>
       )}
       {present && operatorOpen && <button className="operator-return" onClick={() => void openOperator()} aria-label="Mostrar console separado">Console separado <span>Mostrar</span></button>}
-      {present && !operatorOpen && <PresenterPanel timer={operatorTimer} onTimerChange={setOperatorTimer} onDetach={window.orquestraOperator ? () => void openOperator() : undefined} scenes={board.scenes} index={index} step={step} maxStep={maxStep} playing={playing} audience={audienceOpen} fullscreen={presenterFullscreen} laser={laserEnabled} onSelect={go} onPrevious={previousPresentation} onNext={advance} onPlay={() => setPlaying(value => !value)} onStop={stopPresentation} onOpenAudience={() => void openAudience()} onCloseAudience={() => { void window.orquestraPresenter?.closeAudience().then(() => setAudienceOpen(false)).catch(() => notify("Não foi possível fechar a tela do público.")); }} onFullscreen={() => void togglePresenterFullscreen()} onLaser={() => { clearLaser(); setLaserEnabled(value => !value); }} minimized={presenterMinimized} onMinimize={() => setPresenterMinimized(true)} onRestore={() => setPresenterMinimized(false)} notes={(scene as Scene & {presenterNotes?:string}).presenterNotes} />}
+      {present && !operatorOpen && <PresenterPanel timer={operatorTimer} onTimerChange={setOperatorTimer} onDetach={window.orquestraOperator ? () => void openOperator() : undefined} scenes={board.scenes} index={index} step={step} maxStep={maxStep} playing={playing} audience={audienceOpen} fullscreen={presenterFullscreen} laser={laserEnabled} onSelect={go} onPrevious={previousPresentation} onNext={advance} onPlay={() => setPlaying(value => !value)} onStop={stopPresentation} onOpenAudience={() => void openAudience()} onCloseAudience={() => { void window.orquestraPresenter?.closeAudience().then(() => setAudienceOpen(false)).catch(() => notify("Não foi possível fechar a tela do público.")); }} onFullscreen={() => void togglePresenterFullscreen()} onLaser={() => { clearLaser(); setLaserEnabled(value => !value); }} minimized={presenterMinimized} onMinimize={() => setPresenterMinimized(true)} onRestore={() => setPresenterMinimized(false)} notes={(scene as Scene & {presenterNotes?:string}).presenterNotes} onRemote={remoteAvailable ? openRemote : undefined} remotes={remote.remotes} />}
+      {present && remoteDialog && remoteUrl && <RemoteConnectDialog link={remoteUrl} status={remote.status} remotes={remote.remotes} onClose={() => setRemoteDialog(false)} onDisconnect={disconnectRemote} />}
       {mediaBusy && (
         <div className="media-import-status" role="status">
           <Upload size={16} />
@@ -4784,8 +4826,12 @@ function App({ initial }: { initial: Library }) {
   );
 }
 const root = document.getElementById("root")!;
-registerWebApp();
-if (window.orquestraOperator?.isOperator) {
+const remoteRoomId = roomFromHash(location.hash);
+if (!remoteRoomId) registerWebApp();
+if (remoteRoomId) {
+  // A phone that opened the remote link: no library, only the controller.
+  createRoot(root).render(<React.StrictMode><RemoteControlView room={remoteRoomId} /></React.StrictMode>);
+} else if (window.orquestraOperator?.isOperator) {
   createRoot(root).render(<React.StrictMode><OperatorView /></React.StrictMode>);
 } else if (window.orquestraPresenter?.isAudience) {
   createRoot(root).render(<React.StrictMode><AudienceView /></React.StrictMode>);
