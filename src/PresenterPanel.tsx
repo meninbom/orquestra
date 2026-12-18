@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Clock3, Crosshair, LogOut, Maximize2, Minimize2, Minus, MonitorOff, MonitorUp, Pause, Play, RotateCcw, StickyNote, Timer } from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Clock3, Crosshair, LogOut, Maximize2, Minimize2, Minus, MonitorOff, MonitorUp, Pause, Play, RotateCcw, Smartphone, StickyNote, Timer } from "lucide-react";
 import type { Scene } from "./model";
 
 type Props = {
@@ -11,6 +11,8 @@ type Props = {
   onDetach?: () => void; onAttach?: () => void; onWindowMinimize?: () => void;
   timer?: { elapsedMs: number; startedAt: number | null };
   onTimerChange?: (state: { elapsedMs: number; startedAt: number | null }) => void;
+  /** Opens the phone remote dialog; absent where the app has no web address. */
+  onRemote?: () => void; remotes?: number;
 };
 const clockText = (seconds: number) => `${String(Math.floor(seconds / 60)).padStart(2,"0")}:${String(seconds % 60).padStart(2,"0")}`;
 
@@ -45,10 +47,10 @@ export function PresenterPanel(props: Props) {
   }}>
     <div className="presenter-heading operator-drag">
       <div className="presenter-heading-info">
-        <span className={`presenter-live${props.audience ? " is-connected" : ""}`} aria-hidden="true" />
+        <span className={`presenter-live${props.audience || props.remotes ? " is-connected" : ""}`} aria-hidden="true" />
         <div className="presenter-heading-text"><strong title={sceneName}>{sceneName || "Console"}</strong><span>{position}</span></div>
       </div>
-      <span className="presenter-connection" role="status">{props.audience ? "Público conectado" : "Tela única"}</span>
+      <span className="presenter-connection" role="status">{[props.audience ? "Público conectado" : "Tela única", props.remotes ? "celular conectado" : ""].filter(Boolean).join(" · ")}</span>
       {props.minimized && <span className="presenter-compact-timer" aria-label={`Cronômetro ${timerRunning ? "rodando" : "pausado"}, ${clockText(Math.floor(elapsed / 1000))}`}><Timer size={14} aria-hidden="true"/>{clockText(Math.floor(elapsed / 1000))}</span>}
       {props.minimized && props.onWindowMinimize && <button type="button" aria-label="Minimizar janela do console" title="Minimizar janela do console" onClick={props.onWindowMinimize}><Minus aria-hidden="true"/></button>}
       <button ref={toggleRef} type="button" aria-expanded={!props.minimized} aria-controls="presenter-content" aria-label={props.minimized ? "Expandir console do apresentador" : "Recolher console do apresentador"} title={props.minimized ? "Expandir console do apresentador" : "Recolher console do apresentador"} onClick={props.minimized ? props.onRestore : collapse}>
@@ -96,6 +98,7 @@ export function PresenterPanel(props: Props) {
       {props.audience
         ? <button type="button" className="presenter-audience" onClick={props.onCloseAudience} aria-label="Fechar tela do público"><MonitorOff aria-hidden="true"/>Fechar tela do público</button>
         : <button type="button" className="presenter-audience" onClick={props.onOpenAudience} aria-label="Abrir tela do público"><MonitorUp aria-hidden="true"/>Abrir tela do público</button>}
+      {props.onRemote && <button type="button" className="presenter-audience" onClick={props.onRemote}><Smartphone aria-hidden="true"/>{props.remotes ? "Celular conectado" : "Controlar pelo celular"}</button>}
       <span className="presenter-group-label presenter-tools-label">Ferramentas</span>
       <button type="button" onClick={props.onFullscreen} aria-label={props.fullscreen ? "Sair da tela cheia" : "Tela cheia"}>
         {props.fullscreen ? <Minimize2 aria-hidden="true"/> : <Maximize2 aria-hidden="true"/>}

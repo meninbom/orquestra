@@ -1,0 +1,24 @@
+.app-modal-dialog:has(> .remote-connect) { width: min(400px, calc(100vw - 24px)); }
+.remote-connect {
+  display: grid; gap: 12px; padding: 18px; box-sizing: border-box;
+  background: #101114; color: #f5f5f6; border: 1px solid #33353b; border-radius: 24px;
+  font: 14px/1.45 "DM Sans", sans-serif;
+}
+.remote-connect-head { display: flex; align-items: center; gap: 10px; }
+.remote-connect-head > svg { width: 20px; height: 20px; color: #6ce2ad; flex: none; }
+.remote-connect h2 { flex: 1; margin: 0; font-size: 17px; }
+.remote-connect p { margin: 0; color: #c5c7ce; }
+.remote-connect .remote-connect-note { color: #8d9098; font-size: 12px; }
+.remote-qr { width: min(240px, 70vw); height: auto; justify-self: center; border-radius: 12px; }
+.remote-connect-status { display: flex; align-items: center; justify-content: center; gap: 8px; color: #c5c7ce; }
+.remote-connect-status span { width: 9px; height: 9px; border-radius: 50%; background: #9499a4; }
+.remote-connect-status.is-connected { color: #a3f0ce; }
+.remote-connect-status.is-connected span { background: #6ce2ad; box-shadow: 0 0 10px #6ce2ad88; }
+.remote-connect-link { display: flex; gap: 6px; }
+.remote-connect-link input { flex: 1; min-width: 0; min-height: 38px; padding: 0 10px; border: 1px solid #3b3d44; border-radius: 10px; background: #1b1c20; color: #f5f5f6; font: 12px "DM Sans", sans-serif; }
+.remote-connect button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 38px; padding: 0 12px; border: 1px solid #3b3d44; border-radius: 10px; background: #25262b; color: #f5f5f6; font: inherit; cursor: pointer; }
+.remote-connect button svg { width: 16px; height: 16px; }
+.remote-connect button:focus-visible, .remote-connect input:focus-visible { outline: 2px solid #82e8bd; outline-offset: 2px; }
+.remote-connect .remote-connect-close { width: 36px; padding: 0; border: 0; border-radius: 50%; }
+.remote-connect-actions { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.remote-connect-actions .primary { background: #f4f4f5; border-color: #f4f4f5; color: #17181c; font-weight: 600; }

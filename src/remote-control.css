@@ -1,0 +1,66 @@
+/* Phone remote: one screen, thumb-sized controls at the bottom. */
+body.remote-body { margin: 0; background: #0b0c0e; overscroll-behavior: none; }
+.remote {
+  position: fixed; inset: 0; box-sizing: border-box;
+  display: flex; flex-direction: column; gap: 10px;
+  padding: max(10px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
+  background: #0b0c0e; color: #f5f5f6; font: 14px/1.4 "DM Sans", sans-serif;
+  touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+}
+.remote-waiting { align-items: center; justify-content: center; text-align: center; padding: 32px; gap: 12px; }
+.remote-waiting svg { width: 40px; height: 40px; color: #6ce2ad; }
+.remote-waiting h1 { margin: 0; font-size: 20px; }
+.remote-waiting p { margin: 0; max-width: 300px; color: #b5b7bf; }
+.remote-header { display: flex; align-items: center; gap: 10px; min-height: 40px; }
+.remote-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: #e0a458; }
+.remote-dot.is-online { background: #6ce2ad; box-shadow: 0 0 10px #6ce2ad88; }
+.remote-heading { display: grid; min-width: 0; flex: 1; line-height: 1.25; }
+.remote-heading strong { font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.remote-heading span, .remote-status, .remote-label { color: #a9abb3; font-size: 12px; font-variant-numeric: tabular-nums; }
+.remote-status { flex: none; }
+.remote.is-disconnected .remote-status { color: #e0a458; }
+.remote-slide {
+  position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden;
+  border-radius: 14px; background: #000; border: 1px solid #2c2e34;
+}
+.remote-slide.light { background: #f4f7f3; }
+.remote-slide svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.remote-current .remote-slide { border-color: #3d4048; }
+.remote-row { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 10px; }
+.remote-next, .remote-timer { display: grid; gap: 4px; align-content: start; min-width: 0; }
+.remote-next .remote-slide { opacity: .9; }
+.remote-end { display: grid; place-items: center; color: #a9abb3; font-size: 12px; }
+.remote-timer { padding: 8px 10px; border-radius: 14px; background: #17181c; border: 1px solid #2c2e34; }
+.remote-timer strong { font-size: 30px; line-height: 1.1; font-weight: 600; font-variant-numeric: tabular-nums; }
+.remote-clock { color: #a9abb3; font-size: 12px; font-variant-numeric: tabular-nums; }
+.remote-timer-actions { display: flex; gap: 6px; margin-top: 2px; }
+.remote button, .remote select {
+  min-height: 40px; border: 1px solid #3b3d44; border-radius: 12px; background: #25262b;
+  color: #f5f5f6; font: inherit; cursor: pointer;
+}
+.remote button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.remote button svg { width: 18px; height: 18px; flex: none; }
+.remote button:focus-visible, .remote select:focus-visible { outline: 2px solid #82e8bd; outline-offset: 2px; }
+.remote button:disabled { opacity: .4; }
+.remote-timer-actions button { width: 40px; padding: 0; }
+.remote-notes {
+  flex: 1; min-height: 64px; overflow: auto; overscroll-behavior: contain;
+  padding: 12px 14px; border-radius: 14px; background: #17181c; border: 1px solid #2c2e34;
+  user-select: text; -webkit-user-select: text;
+}
+.remote-notes p { margin: 0; font-size: 17px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
+.remote-notes .remote-empty { color: #7d8089; font-size: 14px; }
+.remote-select { display: grid; gap: 4px; }
+.remote-select select { width: 100%; padding: 0 10px; text-overflow: ellipsis; }
+.remote-controls { display: grid; grid-template-columns: 1fr 1.6fr; gap: 10px; }
+.remote-controls button { min-height: 76px; border-radius: 18px; font-size: 18px; font-weight: 600; }
+.remote-controls button svg { width: 26px; height: 26px; }
+.remote .remote-advance { background: #f4f4f5; border-color: #f4f4f5; color: #17181c; }
+.remote-controls button.is-pressed { transform: scale(.97); filter: brightness(.85); }
+@media (min-width: 700px) {
+  .remote { max-width: 560px; margin: 0 auto; }
+}
+@media (max-height: 640px) {
+  .remote-select { display: none; }
+  .remote-controls button { min-height: 60px; }
+}

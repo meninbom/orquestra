@@ -42,6 +42,7 @@ for (const [entry, outfile] of [
   ["src/laserGeometry.ts", ".qa/laser-geometry.cjs"],
   ["src/aiLayout.ts", ".qa/ai-layout.cjs"],
   ["src/presenterProtocol.ts", ".qa/presenter-protocol.cjs"],
+  ["src/remoteProtocol.ts", ".qa/remote-protocol.cjs"],
   ["src/richText.ts", ".qa/rich-text.cjs"],
   ["src/richLayout.ts", ".qa/rich-layout.cjs"],
   ["src/richCaret.ts", ".qa/rich-caret.cjs"],

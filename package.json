@@ -15,10 +15,12 @@
   "dependencies": {
     "lucide-react": "^0.468.0",
     "pdfjs-dist": "6.4.299",
+    "qrcode-generator": "^2.0.4",
     "react": "^19.1.0",
     "react-dom": "^19.1.0"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261216.1",
     "@types/react": "^19.1.0",
     "@types/react-dom": "^19.1.0",
     "@vitejs/plugin-react": "^4.4.1",
@@ -26,7 +28,8 @@
     "electron-builder": "^26.18.0",
     "esbuild": "^0.25.12",
     "typescript": "~5.8.3",
-    "vite": "^6.3.5"
+    "vite": "^6.3.5",
+    "wrangler": "^4.176.0"
   },
   "description": "Whiteboard com projetos, seções e apresentações animadas",
   "author": "Orquestra",
