@@ -131,6 +131,6 @@ O botão **Apresentar** oculta as ferramentas. Use as setas ou espaço para avan
 
 O quadro funciona por seções independentes, com um canvas livre em cada uma. O exemplo inicial possui seis seções sobre agentes. A referência visual está em `design/concept.png`; a origem é o vídeo indicado pelo usuário, observado nos trechos de 45s e 80s.
 
-Esta versão usa um editor SVG próprio. Não incorpora os SDKs tldraw/Excalidraw e não importa seus formatos de projeto. Os dados ficam no dispositivo: sincronização, colaboração multiusuário, execução de agentes e gravação de vídeo não fazem parte desta versão. Exporte um backup JSON para transportar ou preservar o trabalho. A edição é otimizada para desktop; no celular o roteiro fica recolhido inicialmente.
+Esta versão usa um editor SVG próprio. Não incorpora os SDKs tldraw/Excalidraw e não importa seus formatos de projeto. Os dados ficam no dispositivo: sincronização, colaboração multiusuário, execução de agentes e gravação de vídeo não fazem parte desta versão. Exporte um backup JSON para transportar ou preservar o trabalho. A edição funciona no celular e no computador: no celular a barra de ferramentas fica embaixo, dois dedos dão zoom e movem o canvas, toque duplo edita e o painel lateral vira uma folha que sobe da parte de baixo. Veja o README para os detalhes do app web e da tela do público no navegador.
 
 As fontes Caveat e DM Sans são servidas localmente. As licenças ficam em `public/fonts/`.

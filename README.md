@@ -1,6 +1,6 @@
 # Orquestra
 
-Um quadro branco para desenhar e apresentar ideias. Nasceu porque eu queria explicar orquestração de agentes de IA com diagramas que se animam passo a passo, e acabou virando um editor completo. Roda no navegador ou como app de Windows, sem backend e sem chave de API.
+Um quadro branco para desenhar e apresentar ideias. Nasceu porque eu queria explicar orquestração de agentes de IA com diagramas que se animam passo a passo, e acabou virando um editor completo. É um app web feito primeiro para o celular, que também funciona no computador e pode ser instalado como app (PWA). Não tem backend nem chave de API: tudo fica salvo no próprio navegador.
 
 ![Biblioteca de projetos](design/windows-projects.png)
 
@@ -15,20 +15,51 @@ Um quadro branco para desenhar e apresentar ideias. Nasceu porque eu queria expl
 - Guardar versões do projeto e voltar a uma delas.
 - Exportar a seção em PNG ou SVG, o quadro inteiro em PDF, e fazer backup da biblioteca em JSON.
 
-O salvamento é automático: no navegador vai para o armazenamento local, e no app de Windows para `%APPDATA%\Orquestra`.
+O salvamento é automático e fica no navegador (localStorage para os projetos e IndexedDB para mídias e versões). O app pede ao navegador armazenamento persistente para que os dados não sejam apagados por falta de espaço; para levar um quadro a outro aparelho, use o backup em JSON.
+
+## No celular
+
+A interface segue o jeito de usar do tldraw no celular:
+
+- Barra de ferramentas embaixo, ao alcance do polegar, com as ferramentas menos usadas no botão "mais".
+- Um dedo usa a ferramenta atual; dois dedos fazem pinça para dar zoom e arrastam para mover o canvas.
+- Toque duplo edita um elemento ou cria um texto, como o duplo clique.
+- O painel de seções e estilo abre como uma folha que sobe da parte de baixo da tela.
+- Na apresentação, deslizar para os lados avança ou volta as etapas.
+
+Para instalar, abra o site no celular e use "Adicionar à tela de início". Depois do primeiro acesso ele abre mesmo sem internet.
+
+## Tela do público
+
+Em "Apresentar", o botão "Abrir tela do público" abre uma segunda janela do navegador que acompanha a apresentação (arraste para o projetor e coloque em tela cheia). A sincronização é feita pelo próprio navegador, então as duas janelas precisam estar no mesmo navegador e no mesmo computador.
 
 ![Mídia no quadro](design/windows-media-board.png)
 
 ## Stack
 
-React 19, TypeScript e Vite, com um editor SVG próprio (não usa tldraw nem Excalidraw). PDF.js para os PDFs, Lucide para os ícones e Electron para a versão desktop. Os testes usam o `node --test`.
+React 19, TypeScript e Vite, com um editor SVG próprio. PDF.js para os PDFs e Lucide para os ícones. Os testes usam o `node --test`.
+
+O SDK do tldraw não foi adotado: o editor próprio já tem animação por etapas, seções e modo apresentador, que o tldraw não traz, e o SDK exige uma chave de licença paga para uso em produção (sem ela ele para de renderizar). Do tldraw veio só o padrão de interação no celular.
 
 ## Rodando localmente
 
 ```bash
 npm install
-npm run dev        # abre em http://localhost:5173
+npm run dev        # abre em http://localhost:5173 (também acessível pelo celular na mesma rede)
 npm test
+npm run build      # gera o site estático em dist/
+npm run preview    # serve o build para testar o PWA
+```
+
+## Publicando
+
+`npm run build` gera um site estático em `dist/`, que pode ir para qualquer hospedagem de arquivos (Cloudflare Pages, Vercel, Netlify, GitHub Pages). Publique na raiz do domínio, porque as fontes são carregadas de `/fonts/`. O service worker só é ativado em HTTPS.
+
+## App de Windows (legado)
+
+A versão Electron continua no repositório e é o único lugar onde funcionam o "Criar com IA" (que usa o Codex instalado no computador) e o console do apresentador em janela separada. No navegador esses recursos ficam escondidos.
+
+```bash
 npm run desktop    # compila e abre o app Electron
 npm run dist:win   # gera o instalador Windows x64
 ```
