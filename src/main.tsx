@@ -47,6 +47,7 @@ import {
   Layers,
   Sparkles,
   Search,
+  Ellipsis,
 } from "lucide-react";
 import {
   type Board,
@@ -166,6 +167,13 @@ import type { PresenterState } from "./presenterProtocol";
 import "./style.css";
 import "./rich-text.css";
 import "./presenter.css";
+import { installWebPresenterBridge } from "./webPresenterBridge";
+import { useCanvasTouchGestures, useMediaQuery } from "./touchGestures";
+import { registerWebApp } from "./webApp";
+import "./mobile.css";
+
+// Outside Electron the audience screen runs as a second browser window.
+installWebPresenterBridge();
 
 const tools: { id: Tool; label: string; key: string; icon: typeof Square }[] = [
   { id: "select", label: "Selecionar", key: "V", icon: MousePointer2 },
@@ -180,6 +188,9 @@ const tools: { id: Tool; label: string; key: string; icon: typeof Square }[] = [
   { id: "agent", label: "Agente", key: "G", icon: Workflow },
   { id: "eraser", label: "Borracha", key: "E", icon: Eraser },
 ];
+// On phones the bottom toolbar keeps the everyday tools; the rest live
+// behind the "more" button, as in tldraw's mobile toolbar.
+const mobileSecondaryTools = new Set<Tool>(["ellipse", "note", "frame", "agent"]);
 const clone = <T,>(v: T): T => JSON.parse(JSON.stringify(v));
 const measure = document.createElement("canvas").getContext("2d")!;
 const accentOptions = [
@@ -354,7 +365,9 @@ function App({ initial }: { initial: Library }) {
     >(null),
     [saved, setSaved] = useState(true),
     [view, setView] = useState({ x: 0, y: 0, z: 1 }),
-    [smooth, setSmooth] = useState(false);
+    [smooth, setSmooth] = useState(false),
+    [toolsMore, setToolsMore] = useState(false);
+  const mobile = useMediaQuery("(max-width: 760px)");
   const clearLaser = () => {
     laserTrail.current?.push(null);
     window.orquestraPresenter?.laser(null);
@@ -597,6 +610,10 @@ function App({ initial }: { initial: Library }) {
       }
     };
     window.addEventListener("beforeunload", persist);
+    // Mobile browsers often kill a backgrounded tab without beforeunload.
+    const hidden = () => { if (document.visibilityState === "hidden") persist(); };
+    window.addEventListener("pagehide", persist);
+    document.addEventListener("visibilitychange", hidden);
     const unsubscribe = window.orquestraDesktop?.onRequestClose(async () => {
       try {
         await saveNow(false);
@@ -605,6 +622,8 @@ function App({ initial }: { initial: Library }) {
     });
     return () => {
       window.removeEventListener("beforeunload", persist);
+      window.removeEventListener("pagehide", persist);
+      document.removeEventListener("visibilitychange", hidden);
       unsubscribe?.();
     };
   }, [saveNow]);
@@ -1370,6 +1389,7 @@ function App({ initial }: { initial: Library }) {
     return true;
   };
   const down = (e: React.PointerEvent) => {
+    setToolsMore(false);
     if (
       (e.target as Element).closest("[data-media-control]") &&
       (present || (!!interactId && (e.target as Element).closest("[data-item]")?.getAttribute("data-item") === interactId))
@@ -1748,7 +1768,7 @@ function App({ initial }: { initial: Library }) {
   const cancelGesture = () => {
     const g = gesture.current;
     if (!g) return;
-    if (g.kind === "create" && g.type === "pen") {
+    if (g.kind === "create") {
       updateScene(s => ({ ...s, items: s.items.filter(item => item.id !== g.id) }));
       history.current = g.priorHistory;
       future.current = g.priorFuture;
@@ -1847,6 +1867,12 @@ function App({ initial }: { initial: Library }) {
     gesture.current = null;
     setConnectorPreview(null);
   };
+  // On phones the style panel is a bottom sheet that would cover the item being
+  // edited, so editing only switches its tab; the user opens it when needed.
+  const revealStylePanel = () => {
+    setTab("style");
+    if (!window.matchMedia("(max-width: 760px)").matches) setSidebar(true);
+  };
   const createTextAt = (p: { x: number; y: number }) => {
     const i: Item = {
       id: uid(),
@@ -1868,15 +1894,13 @@ function App({ initial }: { initial: Library }) {
     updateScene((s) => ({ ...s, items: [...s.items, i] }));
     setSelected([i.id]);
     setTool("select");
-    setTab("style");
-    setSidebar(true);
+    revealStylePanel();
     setEditing(i.id);
   };
   const editFrameTitle = (i: Item) => {
     if (i.locked || i.hidden || present) return;
     setSelected(itemSelection(scene.items, i.id));
-    setTab("style");
-    setSidebar(true);
+    revealStylePanel();
     checkpoint();
     setEditing(i.id);
   };
@@ -1906,8 +1930,7 @@ function App({ initial }: { initial: Library }) {
       return;
     }
     setSelected(itemSelection(scene.items, i.id));
-    setTab("style");
-    setSidebar(true);
+    revealStylePanel();
     if (["image", "video", "audio", "file", "link", "icon"].includes(i.type)) {
       if (!["image", "icon"].includes(i.type)) setInteractId(i.id);
     } else if (i.type !== "pen") {
@@ -2014,6 +2037,24 @@ function App({ initial }: { initial: Library }) {
     el.addEventListener("wheel", wheel, { passive: false });
     return () => el.removeEventListener("wheel", wheel);
   }, []);
+  const lastTouchDoubleTap = useRef(0);
+  useCanvasTouchGestures(canvasRef, {
+    view: () => view,
+    setView: (next) => { setSmooth(false); setView(next); },
+    cancelGesture,
+    presenting: () => present,
+    swipe: (direction) => (direction === "next" ? advance() : previousPresentation()),
+    doubleTap: ({ clientX, clientY, target }) => {
+      lastTouchDoubleTap.current = Date.now();
+      canvasDoubleClick({
+        clientX,
+        clientY,
+        target,
+        preventDefault() {},
+        stopPropagation() {},
+      } as unknown as React.MouseEvent<SVGSVGElement>);
+    },
+  });
   const addScene = () => {
     if (board.scenes.length >= 200) { notify("O projeto pode ter até 200 seções."); return; }
     setTemplatePickerOpen(false);
@@ -3142,7 +3183,8 @@ function App({ initial }: { initial: Library }) {
           <FolderOpen size={17} />
           <span>Projetos</span>
         </button>
-        <button className="projects-trigger" title="Criar com IA" aria-label="Criar com IA" onClick={() => setAiOpen(true)}><Sparkles size={17} /><span>Criar com IA</span></button>
+        {/* "Criar com IA" drives the local Codex CLI, so it only exists in the desktop shell. */}
+        {window.orquestraDesktop && <button className="projects-trigger" title="Criar com IA" aria-label="Criar com IA" onClick={() => setAiOpen(true)}><Sparkles size={17} /><span>Criar com IA</span></button>}
         <input
           className="document-title"
           aria-label="Título do quadro"
@@ -3288,7 +3330,11 @@ function App({ initial }: { initial: Library }) {
             onPointerMove={move}
             onPointerUp={up}
             onPointerCancel={() => cancelGesture()}
-            onDoubleClick={canvasDoubleClick}
+            onDoubleClick={(event) => {
+              // Some mobile browsers also emit dblclick after our own double tap.
+              if (Date.now() - lastTouchDoubleTap.current < 600) return;
+              canvasDoubleClick(event);
+            }}
             onDragStart={(e) => e.preventDefault()}
           >
             <defs>
@@ -3547,7 +3593,7 @@ function App({ initial }: { initial: Library }) {
             })()}
           {!present && (
             <>
-              <div className="toolbar">
+              <div className="toolbar" role="toolbar" aria-label="Ferramentas">
                 {tools.map((t, n) => (
                   <React.Fragment key={t.id}>
                     {n === 2 || n === 9 ? (
@@ -3556,19 +3602,31 @@ function App({ initial }: { initial: Library }) {
                     <button
                       title={`${t.label} (${t.key})`}
                       aria-label={t.label}
-                      className={tool === t.id ? "active" : ""}
+                      aria-pressed={tool === t.id}
+                      className={`${tool === t.id ? "active" : ""} ${mobileSecondaryTools.has(t.id) ? "tool-secondary" : ""}`}
                       onClick={() => {
                         setTool(t.id);
                         if (t.id === "pen") { setSelected([]); setSelectedHeading(null); setConnectionEdit(null); }
                         setEditing(null);
+                        setToolsMore(false);
                       }}
                     >
                       <t.icon size={19} />
                     </button>
                   </React.Fragment>
                 ))}
-                <span className="tool-divider" />
                 <button
+                  className={`tools-more ${toolsMore || mobileSecondaryTools.has(tool) ? "active" : ""}`}
+                  aria-label="Mais ferramentas"
+                  aria-expanded={toolsMore}
+                  title="Mais ferramentas"
+                  onClick={() => setToolsMore((value) => !value)}
+                >
+                  <Ellipsis size={19} />
+                </button>
+                <span className="tool-divider tool-secondary" />
+                <button
+                  className="tool-secondary"
                   title="Biblioteca de ícones (I)"
                   aria-label="Inserir ícones"
                   onClick={() => {
@@ -3579,6 +3637,7 @@ function App({ initial }: { initial: Library }) {
                   <Shapes size={19} />
                 </button>
                 <button
+                  className="tool-secondary"
                   title="Inserir mídia e arquivos (U)"
                   aria-label="Inserir mídia"
                   onClick={() => {
@@ -3589,7 +3648,7 @@ function App({ initial }: { initial: Library }) {
                   <ImagePlus size={19} />
                 </button>
                 <button
-                  className="current-color"
+                  className="current-color tool-secondary"
                   title="Cor e estilo"
                   onClick={() => {
                     setTab("style");
@@ -3599,6 +3658,33 @@ function App({ initial }: { initial: Library }) {
                   <span style={{ background: color }} />
                 </button>
               </div>
+              {mobile && toolsMore && (
+                <div className="tools-more-panel" role="menu" aria-label="Mais ferramentas">
+                  {tools.filter((t) => mobileSecondaryTools.has(t.id)).map((t) => (
+                    <button
+                      key={t.id}
+                      role="menuitem"
+                      className={tool === t.id ? "active" : ""}
+                      onClick={() => { setTool(t.id); setEditing(null); setToolsMore(false); }}
+                    >
+                      <t.icon size={20} />
+                      <span>{t.label}</span>
+                    </button>
+                  ))}
+                  <button role="menuitem" onClick={() => { setInsertTab("icons"); setEditing(null); setToolsMore(false); }}>
+                    <Shapes size={20} />
+                    <span>Ícones</span>
+                  </button>
+                  <button role="menuitem" onClick={() => { setInsertTab("media"); setEditing(null); setToolsMore(false); }}>
+                    <ImagePlus size={20} />
+                    <span>Mídia e arquivos</span>
+                  </button>
+                  <button role="menuitem" onClick={() => { setTab("style"); setSidebar(true); setToolsMore(false); }}>
+                    <span className="tools-more-swatch" style={{ background: color }} />
+                    <span>Cor e estilo</span>
+                  </button>
+                </div>
+              )}
               <div className="history">
                 <button
                   className="icon-button"
@@ -3748,6 +3834,9 @@ function App({ initial }: { initial: Library }) {
             </div>
           )}
         </div>
+        {!present && sidebar && mobile && (
+          <div className="sheet-backdrop" aria-hidden="true" onClick={() => setSidebar(false)} />
+        )}
         {!present && sidebar && (
           <aside className="editor-sidebar">
             <div className="aside-tabs">
@@ -4695,6 +4784,7 @@ function App({ initial }: { initial: Library }) {
   );
 }
 const root = document.getElementById("root")!;
+registerWebApp();
 if (window.orquestraOperator?.isOperator) {
   createRoot(root).render(<React.StrictMode><OperatorView /></React.StrictMode>);
 } else if (window.orquestraPresenter?.isAudience) {

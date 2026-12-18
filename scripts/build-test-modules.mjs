@@ -49,6 +49,7 @@ for (const [entry, outfile] of [
   ["src/richSelection.ts", ".qa/rich-selection.cjs"],
   ["src/projectSearch.ts", ".qa/project-search.cjs"],
   ["src/itemAppearance.ts", ".qa/item-appearance.cjs"],
+  ["src/touchGestures.ts", ".qa/touch-gestures.cjs"],
 ]) {
   await build({ entryPoints: [entry], bundle: true, platform: "node", format: "cjs", outfile, target: "node22" });
 }
