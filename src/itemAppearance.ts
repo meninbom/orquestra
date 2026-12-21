@@ -9,6 +9,9 @@ const lightPalette: Record<string, string> = {
   "#ee9b91": "#aa4e42",
 };
 
+/** Norte v2 accent for section headings (kicker and underlines), in the canvas and in exports. */
+export const headingAccent = (light: boolean) => (light ? "#ff5500" : "#ff6a1a");
+
 export function mapPaletteColor(color: string, light: boolean): string {
   return light ? lightPalette[color.toLowerCase()] ?? color : color;
 }
@@ -51,7 +54,7 @@ export function resolveItemTextColor(item: Item, light: boolean): string {
   // text colors inferred from color; never rewrite an explicitly stored value.
   if (item.textColor !== undefined) return foreground;
 
-  const canvas = light ? "#f4f7f3" : "#000000";
+  const canvas = light ? "#f6f6f7" : "#0b0b0d";
   const hasFill = item.fill !== "transparent" && Boolean(parseHex(item.fill));
   const opacity = item.fillOpacity ?? (item.type === "note" ? 0.9 : 1);
   const backdrop = hasFill ? composite(item.fill, canvas, opacity) : canvas;

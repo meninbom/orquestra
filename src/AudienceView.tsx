@@ -47,7 +47,7 @@ export function AudienceView() {
         <div className="audience-artwork" style={{ animation: transition }}><StaticScene scene={scene} index={state.index} light={state.light} images={{}} embeddedFonts="" animated onOpenLink={(url) => { void window.orquestraDesktop?.openLink(url).catch(() => {}); }} /></div>
         <svg className="audience-media-layer" style={{ animation: transition }} viewBox={`${bounds.x} ${bounds.y} ${bounds.w} ${bounds.h}`} preserveAspectRatio="xMidYMid meet" aria-label="Mídias da apresentação">
           {media.map((item) => { const mediaItem = pdfPages[item.id] ? { ...item, pdfPage: pdfPages[item.id] } : item; return <g key={item.id} data-audience-media={item.id}>
-            <rect x={item.x} y={item.y} width={item.w} height={item.h} fill={state.light ? "#f4f7f3" : "#000"} />
+            <rect x={item.x} y={item.y} width={item.w} height={item.h} fill={state.light ? "#f6f6f7" : "#0b0b0d"} />
             <BoardMedia item={mediaItem} interactive active youtubeActive={item.type === "link"} color={mediaColor} onOpenPdf={() => {}} onPdfPageChange={(page) => setPdfPages((current) => ({ ...current, [item.id]: page }))} onOpenLink={() => {}} />
           </g>; })}
           <LaserTrail ref={laserRef} width={Math.max(bounds.w, bounds.h) * .0065} />

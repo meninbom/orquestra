@@ -155,7 +155,7 @@ import { LayerPanel } from "./LayerPanel";
 import { ConfirmDialog, NameDialog } from "./ActionDialog";
 import { ModalDialog, isModalDialogOpen } from "./ModalDialog";
 import { SectionTemplateDialog } from "./SectionTemplateDialog";
-import { renderedItemTextColor, resolveItemTextColor } from "./itemAppearance";
+import { headingAccent, renderedItemTextColor, resolveItemTextColor } from "./itemAppearance";
 import { renderWindowBounds, visibleRenderItemIds } from "./renderWindow";
 import { PresenterPanel } from "./PresenterPanel";
 import { OperatorView } from "./OperatorView";
@@ -171,10 +171,12 @@ import { installWebPresenterBridge } from "./webPresenterBridge";
 import { useCanvasTouchGestures, useMediaQuery } from "./touchGestures";
 import { registerWebApp } from "./webApp";
 import { RemoteControlView } from "./RemoteControlView";
+import { BrandMark } from "./BrandMark";
 import { RemoteConnectDialog } from "./RemoteConnectDialog";
 import { useRemoteHost } from "./remoteHost";
 import { buildRemoteState, createRoomId, remoteLink, roomFromHash, type RemoteCommand } from "./remoteProtocol";
 import "./mobile.css";
+import "./norte.css";
 
 // Outside Electron the audience screen runs as a second browser window.
 installWebPresenterBridge();
@@ -197,12 +199,26 @@ const tools: { id: Tool; label: string; key: string; icon: typeof Square }[] = [
 const mobileSecondaryTools = new Set<Tool>(["ellipse", "note", "frame", "agent"]);
 const clone = <T,>(v: T): T => JSON.parse(JSON.stringify(v));
 const measure = document.createElement("canvas").getContext("2d")!;
+// Orange is the Norte v2 accent. The older ids stay valid so saved choices keep working.
 const accentOptions = [
-  { id: "mint", color: "#ededed", label: "Neutro" },
-  { id: "blue", color: "#83b9ed", label: "Azul" },
-  { id: "violet", color: "#c2a1ed", label: "Violeta" },
-  { id: "coral", color: "#f09a8b", label: "Coral" },
+  { id: "orange", color: "#ff5500", label: "Laranja Norte" },
+  { id: "mint", color: "#0b0b0d", label: "Grafite" },
+  { id: "blue", color: "#2563eb", label: "Azul" },
+  { id: "violet", color: "#7c3aed", label: "Violeta" },
+  { id: "coral", color: "#15803d", label: "Verde" },
 ] as const;
+// The Norte v2 redesign starts everyone once on the light theme with the orange
+// accent; after that, the theme and accent chosen in the settings are kept.
+const norteMigrated = (() => {
+  try {
+    if (localStorage.getItem("orquestra-norte-v2")) return true;
+    localStorage.setItem("orquestra-norte-v2", "1");
+    localStorage.setItem("orquestra-theme", "light");
+    localStorage.setItem("orquestra-accent", "orange");
+  } catch {}
+  return false;
+})();
+void norteMigrated;
 const canvasOptions = ["dots", "grid", "plain"] as const;
 const fontStacks: Record<NonNullable<Item["fontFamily"]>, string> = {
   Caveat: '"Caveat", cursive',
@@ -348,13 +364,13 @@ function App({ initial }: { initial: Library }) {
     [help, setHelp] = useState(false),
     [exports, setExports] = useState(false),
     [light, setLight] = useState(
-      () => localStorage.getItem("orquestra-theme") === "light",
+      () => localStorage.getItem("orquestra-theme") !== "dark",
     ),
     [accent, setAccent] = useState(() => {
       const saved = localStorage.getItem("orquestra-accent");
       return accentOptions.some((option) => option.id === saved)
         ? saved!
-        : "mint";
+        : "orange";
     }),
     [canvasPattern, setCanvasPattern] = useState(() => {
       const saved = localStorage.getItem("orquestra-canvas");
@@ -470,6 +486,8 @@ function App({ initial }: { initial: Library }) {
       localStorage.setItem("orquestra-accent", accent);
       localStorage.setItem("orquestra-canvas", canvasPattern);
     } catch {}
+    // The browser bar matches the header of the active theme.
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", light ? "#ffffff" : "#131316");
   }, [light, accent, canvasPattern]);
   const notify = (s: string) => setToast(s);
   useEffect(() => {
@@ -2208,7 +2226,7 @@ function App({ initial }: { initial: Library }) {
     bg.setAttribute("y", "-50");
     bg.setAttribute("width", "1260");
     bg.setAttribute("height", "875");
-    bg.setAttribute("fill", light ? "#f4f7f3" : "#000000");
+    bg.setAttribute("fill", light ? "#f6f6f7" : "#0b0b0d");
     copy.insertBefore(bg, copy.firstChild);
     const fontStyle = document.createElementNS(
       "http://www.w3.org/2000/svg",
@@ -3204,12 +3222,8 @@ function App({ initial }: { initial: Library }) {
       )}
       <header className="editor-header">
         <div className="brand">
-          <div className="brand-mark">
-            <Workflow size={21} />
-          </div>
-          <span>
-            Orquestra<span className="brand-dot">.</span>
-          </span>
+          <BrandMark />
+          <span>Orquestra</span>
         </div>
         <span className="header-divider" />
         <button
@@ -3233,8 +3247,8 @@ function App({ initial }: { initial: Library }) {
           onFocus={checkpoint}
           onChange={(e) => setBoard((b) => ({ ...b, title: e.target.value }))}
         />
-        <span className="saved">
-          <Check size={14} />
+        <span className={`saved ${saveError ? "is-error" : saved ? "is-saved" : "is-saving"}`} role="status">
+          <i className="status-dot" aria-hidden="true" />
           {saveError
             ? "Não salvo"
             : saved
@@ -3264,9 +3278,6 @@ function App({ initial }: { initial: Library }) {
             }}
           >
             <Settings2 size={17} />
-          </button>
-          <button className="present-button" onClick={startPresentation}>
-            <Play size={15} fill="currentColor" /> <span>Apresentar</span>
           </button>
           <span className="header-divider" />
           <div className="export-wrap">
@@ -3348,6 +3359,9 @@ function App({ initial }: { initial: Library }) {
           >
             <PanelRightOpen />
           </button>
+          <button className="present-button" aria-label="Apresentar" title="Apresentar" onClick={startPresentation}>
+            <Play size={15} fill="currentColor" /> <span>Apresentar</span>
+          </button>
         </div>
       </header>
       <main>
@@ -3423,7 +3437,7 @@ function App({ initial }: { initial: Library }) {
                   selected={editingSceneField ? null : selectedHeading}
                   present={present}
                   zoom={view.z}
-                  accent={mappedColor(colors[1])}
+                  accent={headingAccent(light)}
                   textColor={mappedColor(colors[0])}
                   onPointerDown={(field) => {
                     setSelectedHeading(field);
