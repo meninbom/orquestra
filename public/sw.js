@@ -2,7 +2,7 @@
 // Pages are network-first (a new deploy shows up on the next load); hashed build
 // assets, fonts and the PDF.js worker are cache-first. Other origins (YouTube,
 // link previews) are never cached here.
-const CACHE = "orquestra-v1";
+const CACHE = "orquestra-v2";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png"];
 
 self.addEventListener("install", (event) => {

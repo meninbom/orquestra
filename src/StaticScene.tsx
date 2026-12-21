@@ -8,7 +8,7 @@ import { sceneHeadingLayout, sceneHeadingLineHeight, sceneHeadingText, sceneHead
 import { measureHeadingWidth } from "./headingMetrics";
 import { sceneRenderBounds } from "./sceneBounds";
 import { normalizePreviewLink } from "./previewLink";
-import { mapPaletteColor, resolveItemTextColor } from "./itemAppearance";
+import { headingAccent, mapPaletteColor, resolveItemTextColor } from "./itemAppearance";
 import { ArrowVisual } from "./ArrowVisual";
 
 const fontStacks: Record<NonNullable<Item["fontFamily"]>, string> = {
@@ -30,7 +30,7 @@ export function StaticScene({ scene, index, light, images, embeddedFonts, animat
   const visible = scene.items.filter((item) => !item.hidden && !(item.type === "arrow" && scene.items.some((target) => target.hidden && (target.id === item.from || target.id === item.to))));
   const bounds = sceneRenderBounds(scene, index);
   const { x: minX, y: minY, w: frameWidth, h: frameHeight } = bounds;
-  const bg = light ? "#f4f7f3" : "#000000";
+  const bg = light ? "#f6f6f7" : "#0b0b0d";
   const drawItem = (item: Item) => {
     const color = mappedColor(item.color, light);
     const family = fontStacks[item.fontFamily || (item.type === "frame" ? "DM Sans" : "Caveat")];
@@ -69,7 +69,7 @@ export function StaticScene({ scene, index, light, images, embeddedFonts, animat
         {item.type === "agent" && <g transform={`translate(${item.x + 24},${item.y + 28})`} stroke={color} strokeWidth="1.7" fill="none">{item.icon ? <Icon x={0} y={0} width={32} height={32} color={color} strokeWidth={1.7} /> : agentIcon}</g>}
         {item.type === "rect" && item.text && item.color === colors[1] && <g transform={`translate(${item.x + 22},${item.y + 22})`} fill="none" stroke={color} strokeWidth="2"><path d="M0 32V0c13-7 18 8 31 0v21c-13 8-18-7-31 0" /></g>}
         {item.type === "frame" && item.text && <g data-frame-title="true">
-          <rect x={item.x + 8} y={item.y - titleHeight} width={Math.max(0, item.w - 16)} height={titleHeight} fill={light ? "#f4f7f3" : "#000000"} />
+          <rect x={item.x + 8} y={item.y - titleHeight} width={Math.max(0, item.w - 16)} height={titleHeight} fill={light ? "#f6f6f7" : "#0b0b0d"} />
           {render.rich
             ? <RichTextVisual lines={render.layout!.lines} lineSteps={render.layout!.lineSteps} baseY={render.placement.baseY} color={resolveItemTextColor({ ...item, fill: "transparent" }, light)} fontFamily={family} mapColor={(value) => mappedColor(value, light)} />
             : <text x={placement.x} y={placement.baseY} textAnchor={placement.anchor} fill={resolveItemTextColor({ ...item, fill: "transparent" }, light)} fontFamily={family} fontSize={item.size} fontWeight={fontWeight} fontStyle={fontStyle}>
@@ -93,7 +93,7 @@ export function StaticScene({ scene, index, light, images, embeddedFonts, animat
     const lines = wrapHeadingText(text, layout.width, layout.fontSize, measureText, family, letterSpacing);
     const anchor = layout.align === "center" ? "middle" : layout.align === "right" ? "end" : "start";
     const x = layout.align === "center" ? layout.x + layout.width / 2 : layout.align === "right" ? layout.x + layout.width : layout.x;
-    return <text key={field} x={x} y={layout.y + layout.fontSize} textAnchor={anchor} fill={field === "name" ? mappedColor(colors[1], light) : mappedColor(colors[0], light)} fontFamily={family} fontSize={layout.fontSize} fontWeight="500" letterSpacing={letterSpacing}>
+    return <text key={field} x={x} y={layout.y + layout.fontSize} textAnchor={anchor} fill={field === "name" ? headingAccent(light) : mappedColor(colors[0], light)} fontFamily={family} fontSize={layout.fontSize} fontWeight="500" letterSpacing={letterSpacing}>
       {lines.map((line, n) => <tspan key={n} x={x} dy={n ? layout.fontSize * sceneHeadingLineHeight(field) : 0}>{line}</tspan>)}
     </text>;
   };
@@ -105,10 +105,10 @@ export function StaticScene({ scene, index, light, images, embeddedFonts, animat
       <rect x={minX} y={minY} width={frameWidth} height={frameHeight} fill={bg} />
       <g>
         {renderHeading("name")}
-        <path d={sceneHeadingUnderlinePath(scene, index, wrapHeadingText(sceneHeadingText(scene, "name", index), sceneHeadingLayout(scene, "name").width, sceneHeadingLayout(scene, "name").fontSize, measureText, "DM Sans, sans-serif", 2 * sceneHeadingLayout(scene, "name").fontSize / 12))} fill="none" stroke={mappedColor(colors[1], light)} strokeWidth="1.3" />
+        <path d={sceneHeadingUnderlinePath(scene, index, wrapHeadingText(sceneHeadingText(scene, "name", index), sceneHeadingLayout(scene, "name").width, sceneHeadingLayout(scene, "name").fontSize, measureText, "DM Sans, sans-serif", 2 * sceneHeadingLayout(scene, "name").fontSize / 12))} fill="none" stroke={headingAccent(light)} strokeWidth="1.3" />
         {renderHeading("description")}
         {sceneSubtitle !== "" && <>
-          <path d={sceneSubtitleUnderlinePath(scene)} fill="none" stroke={mappedColor(colors[1], light)} strokeWidth="2.5" />
+          <path d={sceneSubtitleUnderlinePath(scene)} fill="none" stroke={headingAccent(light)} strokeWidth="2.5" />
           {renderHeading("subtitle")}
         </>}
         {visible.map(drawItem)}

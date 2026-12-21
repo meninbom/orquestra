@@ -17,6 +17,10 @@ Um quadro branco para desenhar e apresentar ideias. Nasceu porque eu queria expl
 
 O salvamento é automático e fica no navegador (localStorage para os projetos e IndexedDB para mídias e versões). O app pede ao navegador armazenamento persistente para que os dados não sejam apagados por falta de espaço; para levar um quadro a outro aparelho, use o backup em JSON.
 
+## Identidade visual
+
+A interface segue a Norte v2: Inter no texto, JetBrains Mono nos números, laranja `#FF5500` como único destaque, grafite `#0B0B0D` para contraste e cartões brancos sobre `#F6F6F7` com linhas de 1 px. O tema claro é o padrão e o escuro usa o mesmo grafite. As cores dos elementos do quadro e as fontes do canvas (Caveat e DM Sans) não mudaram. Os tokens ficam no início de `src/style.css` e o acabamento dos componentes em `src/norte.css`, carregado por último.
+
 ## No celular
 
 A interface segue o jeito de usar do tldraw no celular:
@@ -66,4 +70,4 @@ npm run dist:win   # gera o instalador Windows x64
 
 ## Mais documentação
 
-Atalhos, detalhes de cada recurso e o roteiro de testes estão em [docs/MANUAL.md](docs/MANUAL.md). As fontes Caveat e DM Sans são servidas localmente e as licenças delas estão em `public/fonts/`.
+Atalhos, detalhes de cada recurso e o roteiro de testes estão em [docs/MANUAL.md](docs/MANUAL.md). As fontes Caveat, DM Sans, Inter e JetBrains Mono são servidas localmente e as licenças delas estão em `public/fonts/`.

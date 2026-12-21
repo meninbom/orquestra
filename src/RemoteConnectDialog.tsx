@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import qrcode from "qrcode-generator";
-import { Copy, Smartphone, X } from "lucide-react";
+import { Check, Copy, Smartphone, X } from "lucide-react";
 import { ModalDialog } from "./ModalDialog";
 import type { RelayStatus } from "./remoteHost";
 import "./remote-connect.css";
@@ -35,20 +35,29 @@ export function RemoteConnectDialog({ link, status, remotes, onClose, onDisconne
   return <ModalDialog label="Controlar pelo celular" onClose={onClose}>
     <div className="remote-connect">
       <div className="remote-connect-head">
-        <Smartphone aria-hidden="true" />
-        <h2>Controlar pelo celular</h2>
+        <span className="remote-connect-icon" aria-hidden="true"><Smartphone /></span>
+        <div className="remote-connect-title">
+          <h2>Controlar pelo celular</h2>
+          <span>Passador de slides com notas e cronômetro</span>
+        </div>
         <button type="button" className="remote-connect-close" onClick={onClose} aria-label="Fechar"><X aria-hidden="true" /></button>
       </div>
-      <p>Aponte a câmera do celular para o código. Ele vira um passador de slides com as notas, o próximo slide e o cronômetro.</p>
-      <QrCode text={link} />
-      <div className={`remote-connect-status${remotes > 0 ? " is-connected" : ""}`} role="status"><span aria-hidden="true" />{statusText}</div>
+      <div className="remote-connect-code">
+        <QrCode text={link} />
+        <div className={`remote-connect-status${remotes > 0 ? " is-connected" : ""}`} role="status"><span aria-hidden="true" />{statusText}</div>
+      </div>
+      <ol className="remote-connect-steps">
+        <li>Aponte a câmera do celular para o código.</li>
+        <li>Abra o link que aparecer. Não precisa instalar nada.</li>
+        <li>Use Avançar e Voltar, ou deslize para os lados.</li>
+      </ol>
       <div className="remote-connect-link">
         <input readOnly value={link} aria-label="Link do controle remoto" onFocus={(event) => event.currentTarget.select()} />
-        <button type="button" onClick={() => void copy()}><Copy aria-hidden="true" />{copied ? "Copiado" : "Copiar"}</button>
+        <button type="button" onClick={() => void copy()}>{copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}{copied ? "Copiado" : "Copiar"}</button>
       </div>
-      <p className="remote-connect-note">Quem tiver este link consegue passar os slides e ler as notas. O link vale enquanto esta aba estiver aberta.</p>
+      <p className="remote-connect-note">Quem tiver este link passa os slides e lê as notas. Ele vale enquanto esta aba estiver aberta.</p>
       <div className="remote-connect-actions">
-        <button type="button" onClick={onDisconnect}>Desligar controle remoto</button>
+        <button type="button" className="remote-connect-off" onClick={onDisconnect}>Desligar controle</button>
         <button type="button" className="primary" onClick={onClose}>Pronto</button>
       </div>
     </div>

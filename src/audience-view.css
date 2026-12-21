@@ -1,5 +1,5 @@
-.audience{position:fixed;inset:0;background:#000;color:#eef2ee;display:flex;flex-direction:column;overflow:hidden;font:14px "DM Sans",sans-serif}
-.audience.light{background:#f4f7f3;color:#18201c;color-scheme:light;--bg:#f4f7f3;--surface:#fff;--line:#d6dfd7;--muted:#64796b;--text:#273f35;--mint:#237f55;--active:#dceee0;--hover:#e5eee5}
+.audience{position:fixed;inset:0;background:#0b0b0d;color:#f4f4f5;display:flex;flex-direction:column;overflow:hidden;font:14px Inter,"DM Sans",sans-serif;letter-spacing:-.012em}
+.audience.light{background:#f6f6f7;color:#0b0b0d;color-scheme:light;--bg:#f6f6f7;--surface:#fff;--line:#e4e4e7;--muted:#52525b;--text:#0b0b0d;--mint:#ff5500;--active:#fff1eb;--hover:#f1f1f3}
 .audience.waiting{align-items:center;justify-content:center}
 .audience-board{flex:1;min-height:0;display:grid;place-items:center;padding:2vh 3vw;position:relative}
 .audience-scene{position:relative;width:100%;height:100%;min-width:0;min-height:0}
@@ -8,7 +8,7 @@
 .audience-scene>.audience-artwork{z-index:0}
 .audience-scene>.audience-media-layer{z-index:1;pointer-events:none}
 .audience-media-layer [data-media-control],.audience-media-layer foreignObject{pointer-events:auto}
-.audience footer{height:34px;display:flex;justify-content:space-between;align-items:center;padding:0 18px;opacity:.7}
+.audience footer{height:34px;display:flex;justify-content:space-between;align-items:center;padding:0 18px;opacity:.7;font:12px "JetBrains Mono",monospace;letter-spacing:-.04em}
 .audience-artwork [data-item],.audience-media-layer [data-audience-media]{transform-box:fill-box;transform-origin:center}
 .audience .youtube-board-player{width:100%;height:100%;border:0}
 .audience .board-media{pointer-events:auto}

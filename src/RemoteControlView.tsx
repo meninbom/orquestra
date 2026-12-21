@@ -5,6 +5,7 @@ import { sceneRenderBounds } from "./sceneBounds";
 import { useRelaySocket } from "./remoteHost";
 import { sanitizeRemoteState, type RemoteCommand, type RemoteState } from "./remoteProtocol";
 import type { PresenterState } from "./presenterProtocol";
+import { BrandMark } from "./BrandMark";
 import "./remote-control.css";
 
 const clockText = (ms: number) => {
@@ -45,6 +46,7 @@ export function RemoteControlView({ room }: { room: string }) {
   useEffect(() => {
     document.body.classList.add("remote-body");
     document.title = "Orquestra · Controle remoto";
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", "#0b0b0d");
     return () => document.body.classList.remove("remote-body");
   }, []);
   // Keep the phone screen on while it is the presentation remote.
@@ -105,7 +107,7 @@ export function RemoteControlView({ room }: { room: string }) {
 
   if (!state) {
     return <main className="remote remote-waiting">
-      <Smartphone aria-hidden="true" />
+      <span className="remote-waiting-icon" aria-hidden="true"><Smartphone /></span>
       <h1>Controle remoto</h1>
       <p role="status">{relay.status === "online"
         ? hostOnline ? "Carregando a apresentação…" : "Abra a apresentação no outro aparelho. Este celular conecta sozinho quando ela começar."
@@ -118,12 +120,15 @@ export function RemoteControlView({ room }: { room: string }) {
   const atEnd = next === null;
   return <main className={`remote${connected ? "" : " is-disconnected"}`} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
     <div className="remote-header">
-      <span className={`remote-dot${connected ? " is-online" : ""}`} aria-hidden="true" />
+      <BrandMark className="remote-brand" />
       <div className="remote-heading">
         <strong>{section}</strong>
-        <span>Seção {current.index + 1} de {state.sections.length} · Etapa {current.step + 1}/{state.maxStep + 1}</span>
+        <span>Seção {String(current.index + 1).padStart(2, "0")} de {String(state.sections.length).padStart(2, "0")} · Etapa {current.step + 1}/{state.maxStep + 1}</span>
       </div>
-      <span className="remote-status" role="status">{statusText}</span>
+      <span className="remote-status" role="status"><span className={`remote-dot${connected ? " is-online" : ""}`} aria-hidden="true" />{statusText}</span>
+    </div>
+    <div className="remote-progress" aria-hidden="true">
+      {state.sections.map((_, i) => <span key={i} className={i < current.index ? "is-done" : i === current.index ? "is-current" : ""} />)}
     </div>
 
     <section className="remote-current" aria-label="Slide atual">

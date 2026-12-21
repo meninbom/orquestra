@@ -2,10 +2,10 @@
   position: fixed; z-index: 40; top: 78px; left: 50%; transform: translateX(-50%);
   width: min(410px, calc(100vw - 24px)); max-height: calc(100dvh - 90px);
   overflow: auto; overscroll-behavior: contain; scrollbar-width: thin;
-  scrollbar-color: #555 transparent; box-sizing: border-box;
-  background: #101114; color: #f5f5f6; border: 1px solid #33353b;
-  border-radius: 28px; box-shadow: var(--shadow-md);
-  font: 13px/1.4 "DM Sans", sans-serif;
+  scrollbar-color: #3f3f46 transparent; box-sizing: border-box;
+  background: #0b0b0d; color: #f4f4f5; border: 1px solid #27272a;
+  border-radius: 16px; box-shadow: var(--shadow-md);
+  font: 13px/1.4 Inter, "DM Sans", sans-serif;
 }
 .presenter-panel.minimized { width: min(380px, calc(100vw - 24px)); overflow: hidden; }
 .operator-window .presenter-panel { top: 8px; max-width: 100%; max-height: calc(100dvh - 16px); }
@@ -16,47 +16,47 @@
 .presenter-heading-info { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
 .presenter-heading-text { display: grid; min-width: 0; line-height: 1.25; }
 .presenter-heading-text strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
-.presenter-heading-text span { color: #a9abb3; font-size: var(--fs-xs); white-space: nowrap; font-variant-numeric: tabular-nums; }
-.presenter-live { flex: none; width: 8px; height: 8px; border-radius: 50%; background: #9499a4; }
-.presenter-live.is-connected { background: #6ce2ad; box-shadow: 0 0 10px #6ce2ad88; }
-.presenter-connection { color: #b5b7bf; font-size: var(--fs-xs); white-space: nowrap; }
-.presenter-compact-timer { display: inline-flex; align-items: center; gap: 4px; flex: none; color: #d8d9dd; font-size: 11px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.presenter-heading-text span { color: #a1a1aa; font-size: var(--fs-xs); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.presenter-live { flex: none; width: 8px; height: 8px; border-radius: 50%; background: #71717a; }
+.presenter-live.is-connected { background: #22c55e; box-shadow: 0 0 10px #22c55e66; }
+.presenter-connection { color: #a1a1aa; font-size: var(--fs-xs); white-space: nowrap; }
+.presenter-compact-timer { font-family: "JetBrains Mono", monospace; letter-spacing: -0.04em; display: inline-flex; align-items: center; gap: 4px; flex: none; color: #d4d4d8; font-size: 11px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .presenter-panel.minimized .presenter-connection { display: none; }
-.presenter-panel button, .presenter-panel select { min-width: 0; min-height: 36px; border: 1px solid #3b3d44; border-radius: var(--r-lg); padding: 7px 10px; background: #25262b; color: #f5f5f6; font: inherit; line-height: 1.2; cursor: pointer; }
+.presenter-panel button, .presenter-panel select { min-width: 0; min-height: 36px; border: 1px solid #2e2e33; border-radius: var(--r-lg); padding: 7px 10px; background: #18181b; color: #f4f4f5; font: inherit; line-height: 1.2; cursor: pointer; }
 .presenter-panel button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
-.presenter-panel button:hover { background: #35373d; }
-.presenter-panel button:focus-visible, .presenter-panel select:focus-visible { outline: 2px solid #82e8bd; outline-offset: 2px; }
+.presenter-panel button:hover { background: #232327; }
+.presenter-panel button:focus-visible, .presenter-panel select:focus-visible { outline: 2px solid #ff5500; outline-offset: 2px; }
 .presenter-panel button svg { width: 16px; height: 16px; flex: none; }
-.presenter-heading > button { flex: none; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background: #292b30; }
+.presenter-heading > button { flex: none; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background: #1c1c20; }
 .presenter-content { padding: 4px 16px 16px; }
 .presenter-current { display: grid; gap: 3px; margin: 5px 0 12px; }
-.presenter-current > span, .presenter-group-label, .presenter-timer-state, .presenter-select-label { color: #b5b7bf; font-size: 11px; }
-.presenter-current strong { font-size: 18px; line-height: 1.25; overflow-wrap: anywhere; }
+.presenter-current > span, .presenter-group-label, .presenter-timer-state, .presenter-select-label { color: #a1a1aa; font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; }
+.presenter-current strong { font-size: 18px; font-weight: 650; letter-spacing: -.025em; line-height: 1.25; overflow-wrap: anywhere; }
 .presenter-actions { display: grid; grid-template-columns: 1fr 1.4fr 1fr; gap: 6px; margin-bottom: 12px; }
 .presenter-actions > button { padding-inline: 6px; }
-.presenter-panel .presenter-next { background: #f4f4f5; border-color: #f4f4f5; color: #17181c; font-weight: 600; }
-.presenter-panel .presenter-next:hover { background: #d8dadd; }
-.presenter-panel .presenter-play.is-playing, .presenter-panel .selected { border-color: #6ce2ad; color: #a3f0ce; }
+.presenter-panel .presenter-next { background: #ff5500; border-color: #ff5500; color: #fff; font-weight: 650; }
+.presenter-panel .presenter-next:hover { background: #e54900; border-color: #e54900; }
+.presenter-panel .presenter-play.is-playing, .presenter-panel .selected { border-color: #ff5500; color: #ff8a4c; background: #ff55001a; }
 .presenter-select-label { display: grid; gap: 5px; }
 .presenter-panel select { width: 100%; text-overflow: ellipsis; }
-.presenter-timing { margin-top: 12px; padding-top: 12px; border-top: 1px solid #34363b; }
+.presenter-timing { margin-top: 12px; padding-top: 12px; border-top: 1px solid #27272a; }
 .presenter-group-heading { display: flex; justify-content: space-between; }
-.presenter-timer-state.is-running { color: #8ce8bb; }
+.presenter-timer-state.is-running { color: #4ade80; }
 .presenter-clock { display: grid; grid-template-columns: minmax(0,1fr) auto 34px 34px; gap: 6px; align-items: center; margin-top: 6px; }
 .presenter-clock > span { display: flex; align-items: center; gap: 5px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.presenter-clock > span:first-child { color: #b5b7bf; font-size: 11px; }
-.presenter-clock > span:nth-child(2) { font-size: 18px; font-weight: 600; }
+.presenter-clock > span:first-child { color: #a1a1aa; font-size: 11px; }
+.presenter-clock > span:nth-child(2) { font: 600 18px "JetBrains Mono", monospace; letter-spacing: -0.06em; }
 .presenter-clock > button { width: 34px; min-height: 34px; padding: 0; }
 .presenter-panel .presenter-tools-toggle { width: 100%; justify-content: space-between; margin-top: 12px; }
 .presenter-actions.secondary { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px; margin: 10px 0; }
 .presenter-actions.secondary > .presenter-group-label, .presenter-actions.secondary > .presenter-audience { grid-column: 1 / -1; }
 .presenter-actions.secondary > button { white-space: normal; }
-.presenter-panel .presenter-stop { margin-top: 10px; background: transparent; color: #d8d9dd; }
+.presenter-panel .presenter-stop { margin-top: 10px; background: transparent; color: #d4d4d8; }
 .presenter-content > button + button { margin-left: 6px; }
-.presenter-notes { margin-top: 12px; padding-top: 12px; border-top: 1px solid #34363b; }
+.presenter-notes { margin-top: 12px; padding-top: 12px; border-top: 1px solid #27272a; }
 .presenter-notes > button { width: 100%; justify-content: flex-start; }
 .presenter-notes > button > svg:last-child { margin-left: auto; }
-.presenter-notes p { max-height: 140px; overflow: auto; margin: 8px 0 0; padding: 10px; border-radius: var(--r-lg); background: #202126; white-space: pre-wrap; overflow-wrap: anywhere; }
+.presenter-notes p { max-height: 140px; overflow: auto; margin: 8px 0 0; padding: 10px; border-radius: var(--r-lg); background: #18181b; white-space: pre-wrap; overflow-wrap: anywhere; }
 .presenter-notes-editor { margin-top: 12px; }
 .presenter-notes-editor textarea { width: 100%; min-height: 120px; resize: vertical; }
 .app.presenting > main, .app.presenting.presenter-minimized > main { padding-right: 0; padding-top: 0; }
@@ -65,3 +65,7 @@
   .presenter-actions { grid-template-columns: 1fr 1.3fr; }
   .presenter-actions .presenter-play { grid-column: 1 / -1; }
 }
+
+/* Norte v2: orange focus and a little more air between groups. */
+.presenter-panel { letter-spacing: -0.012em; }
+.presenter-heading > button:hover { background: #232327; }

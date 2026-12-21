@@ -1,24 +1,40 @@
-.app-modal-dialog:has(> .remote-connect) { width: min(400px, calc(100vw - 24px)); }
+/* "Controlar pelo celular": Norte dialog, follows the editor's light or dark theme. */
+.app-modal-dialog:has(> .remote-connect) { width: min(420px, calc(100vw - 24px)); }
 .remote-connect {
-  display: grid; gap: 12px; padding: 18px; box-sizing: border-box;
-  background: #101114; color: #f5f5f6; border: 1px solid #33353b; border-radius: 24px;
-  font: 14px/1.45 "DM Sans", sans-serif;
+  display: grid; gap: 14px; padding: 20px; box-sizing: border-box;
+  background: var(--surface); color: var(--text); border: 1px solid var(--line); border-radius: 14px;
+  box-shadow: var(--shadow-lg); font: 14px/1.45 var(--ui-font, Inter, sans-serif); letter-spacing: -0.012em;
 }
-.remote-connect-head { display: flex; align-items: center; gap: 10px; }
-.remote-connect-head > svg { width: 20px; height: 20px; color: #6ce2ad; flex: none; }
-.remote-connect h2 { flex: 1; margin: 0; font-size: 17px; }
-.remote-connect p { margin: 0; color: #c5c7ce; }
-.remote-connect .remote-connect-note { color: #8d9098; font-size: 12px; }
-.remote-qr { width: min(240px, 70vw); height: auto; justify-self: center; border-radius: 12px; }
-.remote-connect-status { display: flex; align-items: center; justify-content: center; gap: 8px; color: #c5c7ce; }
-.remote-connect-status span { width: 9px; height: 9px; border-radius: 50%; background: #9499a4; }
-.remote-connect-status.is-connected { color: #a3f0ce; }
-.remote-connect-status.is-connected span { background: #6ce2ad; box-shadow: 0 0 10px #6ce2ad88; }
+.remote-connect-head { display: flex; align-items: center; gap: 12px; }
+.remote-connect-icon { display: grid; place-items: center; width: 36px; height: 36px; flex: none; border-radius: 9px; background: var(--orange-tint, #fff1eb); color: var(--orange, #ff5500); }
+.app:not(.light) .remote-connect-icon { background: #ff55001f; }
+.remote-connect-icon svg { width: 18px; height: 18px; }
+.remote-connect-title { flex: 1; min-width: 0; display: grid; }
+.remote-connect h2 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -0.028em; }
+.remote-connect-title span { color: var(--muted); font-size: 12px; }
+.remote-connect p { margin: 0; color: var(--muted); }
+.remote-connect .remote-connect-note { color: var(--subtle); font-size: 12px; }
+.remote-connect-code { display: grid; justify-items: center; gap: 10px; padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); }
+.remote-qr { width: min(208px, 62vw); height: auto; border-radius: 8px; box-shadow: 0 0 0 1px #0b0b0d14; }
+.remote-connect-steps { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; counter-reset: step; }
+.remote-connect-steps li { display: flex; gap: 10px; align-items: baseline; color: var(--text); font-size: 13px; counter-increment: step; }
+.remote-connect-steps li::before { content: counter(step); display: grid; place-items: center; width: 20px; height: 20px; flex: none; border-radius: 50%; background: var(--surface-3); color: var(--muted); font: 600 11px var(--mono, monospace); transform: translateY(-1px); }
+.remote-connect-status { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 28px; padding: 0 12px; border-radius: 999px; background: var(--surface-3); color: var(--muted); font-size: 12px; font-weight: 550; }
+.remote-connect-status span { width: 8px; height: 8px; border-radius: 50%; background: var(--warning); animation: norte-pulse 1.1s ease-in-out infinite; }
+.remote-connect-status.is-connected { background: color-mix(in srgb, var(--success) 12%, transparent); color: var(--success); }
+.remote-connect-status.is-connected span { background: var(--success); animation: none; }
 .remote-connect-link { display: flex; gap: 6px; }
-.remote-connect-link input { flex: 1; min-width: 0; min-height: 38px; padding: 0 10px; border: 1px solid #3b3d44; border-radius: 10px; background: #1b1c20; color: #f5f5f6; font: 12px "DM Sans", sans-serif; }
-.remote-connect button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 38px; padding: 0 12px; border: 1px solid #3b3d44; border-radius: 10px; background: #25262b; color: #f5f5f6; font: inherit; cursor: pointer; }
+.remote-connect-link input { flex: 1; min-width: 0; height: 36px; padding: 0 10px; font: 12px var(--mono, monospace); letter-spacing: -0.04em; color: var(--muted); }
+.remote-connect button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 36px; padding: 0 14px; border: 1px solid var(--line); border-radius: var(--r-sm, 7px); background: var(--surface); color: var(--text); font: inherit; font-size: 13px; font-weight: 550; cursor: pointer; }
+.remote-connect button:hover { background: var(--hover); border-color: var(--line-strong); }
 .remote-connect button svg { width: 16px; height: 16px; }
-.remote-connect button:focus-visible, .remote-connect input:focus-visible { outline: 2px solid #82e8bd; outline-offset: 2px; }
-.remote-connect .remote-connect-close { width: 36px; padding: 0; border: 0; border-radius: 50%; }
-.remote-connect-actions { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-.remote-connect-actions .primary { background: #f4f4f5; border-color: #f4f4f5; color: #17181c; font-weight: 600; }
+.remote-connect .remote-connect-close { width: 34px; padding: 0; border-color: transparent; color: var(--muted); }
+.remote-connect-actions { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding-top: 14px; border-top: 1px solid var(--line); }
+.remote-connect .remote-connect-off { border-color: transparent; color: var(--danger); padding: 0 8px; }
+.remote-connect .remote-connect-off:hover { background: var(--danger-soft); border-color: transparent; }
+.remote-connect .primary { background: var(--orange, #ff5500); border-color: transparent; color: #fff; font-weight: 650; }
+.remote-connect .primary:hover { background: var(--orange-hot, #e54900); border-color: transparent; }
+@media (max-width: 760px) {
+  .remote-connect { border-radius: 16px; }
+  .remote-connect button, .remote-connect-link input { height: 44px; }
+}
