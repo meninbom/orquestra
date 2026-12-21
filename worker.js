@@ -1,6 +1,3 @@
-var __defProp = Object.defineProperty;
-var __name = (target, value) => __defProp(target, "name", { value, configurable: true });
-
 // worker/index.ts
 import { DurableObject } from "cloudflare:workers";
 var ROOM_PATTERN = /^[A-Za-z0-9_-]{22,64}$/;
@@ -22,9 +19,6 @@ var index_default = {
   }
 };
 var RemoteRoom = class extends DurableObject {
-  static {
-    __name(this, "RemoteRoom");
-  }
   constructor(ctx, env) {
     super(ctx, env);
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair("ping", "pong"));
@@ -105,4 +99,3 @@ export {
   RemoteRoom,
   index_default as default
 };
-//# sourceMappingURL=index.js.map
